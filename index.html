@@ -224,10 +224,10 @@ function scene(x, r, kind, ink, accent) {
   if (kind === 'snow') { ground(x, r, base, ink); tree(x, r, 800, base, 300, ink); for (let i = 0; i < 9; i++) flake(x, r, 120 + r() * 840, 1380 + r() * 260, 16 + r() * 14, ink); }
 }
 
-function makeCard(i) {
+function makeCard(i, theme) {
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d'), r = rng(i + 3);
-  const [paper, ink, accent, kind] = THEMES[i % THEMES.length];
+  const [paper, ink, accent, kind] = theme || THEMES[i % THEMES.length];
   x.fillStyle = paper; x.fillRect(0, 0, W, H);
   dots(x, r, 26, ink === INK ? 'rgba(255,255,255,.75)' : 'rgba(255,248,234,.28)');
   pen(x, ink, 6); wobble(x, r, rectPts(44, 44, W - 88, H - 88), true, 5);
@@ -312,9 +312,9 @@ function buildCards(r, cat, spicy) {
   const per = r.per, two = per.length === 2, group = per.length > 2, cards = [];
   const Y = r.year ? '올해' : '지금까지';
   const all = two ? '둘 다' : '다들';
-  const add = (tag, draw) => {
+  const add = (tag, draw, theme) => {
     if (tag === 'spicy' && !spicy) return;
-    const k = makeCard(cards.length); draw(k); footer(k, r); k.c.dataset.tag = tag; cards.push(k.c);
+    const k = makeCard(cards.length, theme); draw(k); footer(k, r); k.c.dataset.tag = tag; cards.push(k.c);
   };
   const md = d => (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
   const pct = v => v < 1 ? '1%도 안 돼요' : Math.round(v) + '%';
@@ -553,7 +553,107 @@ function buildCards(r, cat, spicy) {
     marked(k, bye, y + 70, 104);
   });
 
+  // ----- 맨 끝: 우리의 결론 포스터 -----
+  add('warm', k => {
+    const c = conclusion(r, cat), { x, ink, accent } = k;
+    const thanks = { couple: '올해도 고마웠어', friend: '올해도 고마웠다', family: '올해도 고마웠어요', work: '올해도 수고 많으셨어요' }[cat];
+    pen(x, accent, 4); wobble(x, k.r, rectPts(74, 74, W - 148, H - 148), true, 4, 1); // 포스터 느낌의 안쪽 테두리
+    text(x, (r.year ? r.year + '년 ' : '') + '우리의 결론', M, 300, 54, 700, .75);
+    text(x, '우리는', M, 390, 84);
+    marked(k, c.relation, 500, 120);
+    if (c.people.length <= 2) {
+      let y = 730;
+      for (const p of c.people) {
+        fit(x, p.name + ' 님은', M, y, 56, W - M * 2, 700, .8);
+        x.fillStyle = accent; fit(x, p.title, M, y + 72, 104, W - M * 2); x.fillStyle = ink;
+        text(x, p.desc, M, y + 200, 50, 400, .9);
+        text(x, p.tip, M, y + 272, 50, 700);
+        y += 400;
+      }
+    } else {
+      c.people.forEach((p, i) => {
+        const y = 720 + i * 118;
+        fit(x, p.name, M, y, 62, 360);
+        x.fillStyle = accent; right(x, p.title, W - M, y + 4, 56); x.fillStyle = ink;
+      });
+      text(x, c.groupTip, M, 1350, 58);
+    }
+    fit(x, thanks, M, 1560, 80, 720);
+    heart(x, k.r, 920, 1590, 34, RED, ink); star(x, k.r, 980, 1500, 24, MUSTARD, ink); star(x, k.r, 820, 1660, 18, CREAM, ink);
+    for (let i = 0; i < 6; i++) flake(x, k.r, 420 + k.r() * 520, 1690 + k.r() * 90, 12 + k.r() * 8, ink);
+  }, ['#234d3c', CREAM, MUSTARD, 'none']);
+
   return cards;
+}
+
+// ---------- 결론 ----------
+// 숫자를 보고 "이런 사람", "이런 사이", "내년에는 이렇게"를 고른다. 규칙으로만 정하고 바깥으로 아무것도 보내지 않는다.
+const TYPES = {
+  talk: ['이야기 보따리', '대화를 가득 채워 주는 사람'],
+  first: ['아침을 여는 사람', '먼저 말을 걸어 하루를 열어 줘요'],
+  night: ['새벽 감성 담당', '밤이 깊을수록 말이 많아져요'],
+  fast: ['칼답 요정', '기다리게 하는 법이 없어요'],
+  laugh: ['웃음 버튼', '같이 있으면 웃음부터 나요'],
+  love: ['표현 부자', '마음을 아끼지 않고 말해 줘요'],
+  warm: ['다정한 응원단', '고맙다, 수고했다 먼저 말해 줘요'],
+  ask: ['궁금한 게 많은 사람', '상대의 하루를 늘 물어봐 줘요'],
+  photo: ['사진 기자', '순간을 남겨서 나눠 줘요'],
+  listen: ['든든한 청취자', '말없이 다 들어 주는 사람'],
+};
+const TIPS = {
+  first: '내년에는 먼저 "뭐 해?" 물어보기',
+  warm: '내년에는 고맙다는 말 한 번 더',
+  love: '내년에는 사랑한다고 먼저 말하기',
+  fast: '내년에는 답장 조금만 더 빨리',
+  photo: '내년에는 사진 더 많이 남기기',
+  laugh: '내년에는 더 많이 웃기',
+  night: '내년에는 조금만 일찍 자기',
+  talk: '내년에는 듣는 시간도 늘려 보기',
+};
+function conclusion(r, cat) {
+  const per = r.per.filter(p => p.count >= 5).slice(0, 5), n = per.length || 1;
+  const rate = {
+    talk: p => p.share, first: p => p.firstContact, night: p => p.night / p.count,
+    fast: p => p.medianReplyMin == null ? 0 : 1 / Math.max(p.medianReplyMin, .5),
+    laugh: p => p.laugh / p.count, love: p => (p.love + p.miss + p.hearts) / p.count,
+    warm: p => (p.thanks + p.cheer) / p.count, ask: p => p.questions / p.count, photo: p => p.photos / p.count,
+  };
+  if (cat === 'work' || cat === 'friend') delete rate.love;
+  // 사람마다 "평균에 견주어 몇 배인가"를 낸다.
+  const rel = {};
+  for (const key in rate) {
+    const v = per.map(rate[key]), mean = v.reduce((a, b) => a + b, 0) / n;
+    if (mean > 0) rel[key] = v.map(x => x / mean);
+  }
+  // 가장 두드러지는 것부터, 한 사람에 하나씩, 되도록 서로 다른 유형으로.
+  const pairs = [];
+  for (const key in rel) rel[key].forEach((s, i) => pairs.push([s, i, key]));
+  pairs.sort((a, b) => b[0] - a[0]);
+  const type = new Array(per.length).fill(null), usedType = new Set();
+  for (const [s, i, key] of pairs) if (!type[i] && !usedType.has(key) && s > 1) { type[i] = key; usedType.add(key); }
+  // 내년에 해 볼 것: 평균보다 가장 모자란 것, 또는 유독 넘치는 것(새벽, 혼자 말하기).
+  const tip = new Array(per.length).fill(null), usedTip = new Set();
+  const weak = [];
+  for (const key of ['first', 'warm', 'love', 'fast', 'photo', 'laugh']) if (rel[key]) rel[key].forEach((s, i) => weak.push([s > 0 ? 1 / s : 3, i, key]));
+  if (rel.night) rel.night.forEach((s, i) => { if (per[i].night / per[i].count >= .05) weak.push([s, i, 'night']); });
+  if (rel.talk) rel.talk.forEach((s, i) => { if (s >= 1.25) weak.push([s, i, 'talk']); });
+  weak.sort((a, b) => b[0] - a[0]);
+  for (const [s, i, key] of weak) if (!tip[i] && !usedTip.has(key) && s >= 1.1 && key !== type[i]) { tip[i] = key; usedTip.add(key); }
+
+  const active = r.activeDays / r.spanDays, top = r.per[0].share;
+  let relation;
+  if (r.per.length === 2) {
+    relation = active >= .85 ? '하루도 그냥 안 넘기는 사이' : top <= 55 ? '주거니 받거니 잘 맞는 사이'
+      : r.night / r.totalMessages >= .1 ? '밤새 할 말이 많은 사이' : r.laugh / r.totalMessages >= .05 ? '만나면 웃음부터 나는 사이' : '서로의 일상이 된 사이';
+  } else relation = active >= .7 && r.silence.ms / 864e5 < 7 ? '조용할 틈이 없는 사이' : r.laugh / r.totalMessages >= .05 ? '모이면 웃음부터 나는 사이' : '언제 봐도 어제 본 듯한 사이';
+
+  const quiet = r.per.length >= 4 ? r.per[r.per.length - 1].name : null;
+  const groupTip = r.silence.ms / 864e5 >= 7 ? '내년에는 이렇게 오래\n조용해지지 말기' : quiet ? '내년에는 ' + quiet + ' 님\n이야기도 더 많이 듣기' : '내년에는 얼굴 보고\n더 자주 떠들기';
+  return {
+    relation, groupTip,
+    people: per.map((p, i) => ({ name: p.name, title: TYPES[type[i] || 'listen'][0], desc: TYPES[type[i] || 'listen'][1],
+      tip: cat === 'work' && tip[i] === 'night' ? '내년에는 퇴근 후엔 푹 쉬기' : tip[i] ? TIPS[tip[i]] : '내년에도 지금처럼만' })),
+  };
 }
 
 // ---------- 화면 ----------
