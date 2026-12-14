@@ -80,6 +80,12 @@
     border-radius:var(--wobble); font-weight:700; opacity:0; pointer-events:none; transition:opacity .2s; }
   #toast.on { opacity:1; }
   #cta { text-align:center; margin:56px 0 0; font-size:26px; }
+  #names { margin:-14px auto 26px; }
+  #names .hint { margin:8px 0 10px; color:var(--sub); text-align:left;
+    font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif; font-size:15px; line-height:1.5; }
+  #namelist { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px 12px; align-items:center; text-align:left; padding-bottom:6px; }
+  #namelist span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:20px; }
+  #namelist input { font:inherit; font-size:20px; padding:4px 10px; width:100%; border:2px solid var(--ink); border-radius:10px; background:var(--paper); color:var(--ink); }
   #count { text-align:center; color:var(--sub); margin:-14px 0 30px; }
   footer { text-align:center; color:var(--sub); font-size:18px; margin-top:70px; }
 </style>
@@ -140,6 +146,11 @@
     <button id="share">링크로 공유</button>
     <a id="make" class="btn primary" href="./" hidden>나도 만들어 보기</a>
   </div>
+  <details id="names" hidden>
+    <summary>이름 바꾸기</summary>
+    <p class="hint">카톡 파일에는 내 휴대폰에 저장된 이름(별명)만 들어 있어요. 카드에 나올 이름을 여기서 고쳐 주세요.</p>
+    <div id="namelist"></div>
+  </details>
   <p id="sharenote">"링크로 공유"를 누르면 카드에 보이는 숫자, 이름, 자주 쓴 말, 첫 마디만 90일 동안 저장돼요. 대화 원문은 저장되지 않아요.</p>
   <p id="count"></p>
   <div id="cards"></div>
@@ -778,7 +789,7 @@ function conclusion(r, cat) {
 let shared = null;  // 공유 링크로 들어온 경우의 결과 묶음 { cat, spicy, r }
 let current = null; // 지금 화면에 그린 결과 묶음 (공유 링크를 만들 때 쓴다)
 async function render() {
-  const r = shared ? shared.r : UriWrapped.analyze(messages, +$('year').value || null);
+  const r = shared ? shared.r : UriWrapped.analyze(viewMessages(), +$('year').value || null);
   const boxEl = $('cards'); boxEl.textContent = '';
   if (!r) return;
   const spicy = shared ? shared.spicy : $('spicy').checked;
@@ -803,6 +814,28 @@ function save(canvas, i) {
     a.href = URL.createObjectURL(blob); a.download = `우리의-연말결산-${i + 1}.png`; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }, 'image/png');
+}
+// 이름 바꾸기: 내보낸 파일에는 내 휴대폰에 저장된 이름만 있어서, 카드에 쓸 이름을 직접 고칠 수 있게 한다.
+let rename = {}, renamed = null;
+function viewMessages() {
+  if (!renamed) renamed = Object.keys(rename).length ? messages.map(m => rename[m.user] ? { t: m.t, user: rename[m.user], text: m.text } : m) : messages;
+  return renamed;
+}
+function buildNameList() {
+  const count = {};
+  for (const m of messages) count[m.user] = (count[m.user] || 0) + 1;
+  const users = Object.keys(count).sort((a, b) => count[b] - count[a]);
+  const box = $('namelist'); box.textContent = '';
+  for (const u of users) {
+    const label = document.createElement('span'), input = document.createElement('input');
+    label.textContent = u; input.value = u; input.maxLength = 20; input.setAttribute('aria-label', u + '의 새 이름');
+    input.onchange = () => {
+      const v = input.value.trim();
+      if (v && v !== u) rename[u] = v; else { delete rename[u]; input.value = u; }
+      renamed = null; render();
+    };
+    box.append(label, input);
+  }
 }
 function setCat(c) {
   cat = c;
@@ -895,7 +928,7 @@ async function openShared() {
     }
     shared = await decodeShare(code);
   } catch (e) { $('err').textContent = '공유 링크가 잘렸거나 잘못됐어요. 링크를 다시 받아 주세요.'; return; }
-  for (const id of ['cats', 'year', 'share']) $(id).hidden = true;
+  for (const id of ['cats', 'year', 'share', 'names']) $(id).hidden = true;
   document.querySelector('.check').hidden = true;
   $('make').hidden = false; $('cta').hidden = false;
   $('sharenote').style.display = 'block'; $('sharenote').textContent = '공유받은 연말결산이에요. 대화 원문은 이 링크에 들어 있지 않아요.';
@@ -917,6 +950,7 @@ async function load(file) {
     $('err').textContent = '대화를 읽지 못했어요. 카카오톡에서 내보낸 .csv 또는 .txt 파일이 맞는지 확인해 주세요.';
     $('bar').style.display = 'none'; $('cards').textContent = ''; return;
   }
+  rename = {}; renamed = null; buildNameList(); $('names').hidden = false;
   const years = [...new Set(messages.map(m => m.t.getFullYear()))].sort((a, b) => b - a);
   $('year').innerHTML = years.map(y => `<option value="${y}">${y}년</option>`).join('') + '<option value="">전체 기간</option>';
   // 처음에는 사람 수로 짐작한다: 둘이면 커플, 셋 이상이면 친구. 위 단추로 바꿀 수 있다.
