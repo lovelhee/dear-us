@@ -1,0 +1,7 @@
+name = "dear-us-share"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[[kv_namespaces]]
+binding = "SHARES"
+id = "46892e78822245e8a2c054dbfd3b9f15"
