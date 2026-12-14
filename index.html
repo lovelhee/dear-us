@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리의 연말결산</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#3a2b2b; --sub:#7b6a62; --paper:#fff8ea; --red:#e4572e; --green:#2f7d5b; --mustard:#f2b134;
+    --wobble: 255px 18px 225px 18px / 18px 225px 18px 255px; }
+  * { box-sizing:border-box; word-break:keep-all; }
+  body { margin:0; color:var(--ink); font-family:"Gaegu","Apple SD Gothic Neo",system-ui,sans-serif; font-size:21px;
+    background:var(--paper) radial-gradient(rgba(58,43,43,.07) 1.2px, transparent 1.3px) 0 0 / 22px 22px; }
+  .garland { display:block; width:100%; height:74px; }
+  main { max-width:980px; margin:0 auto; padding:18px 20px 90px; }
+  header { text-align:center; margin-bottom:26px; }
+  h1 { font-size:clamp(44px,9vw,76px); line-height:1.05; margin:6px 0 4px; font-weight:700; letter-spacing:-0.01em; }
+  h1 em { font-style:normal; color:var(--red); position:relative; white-space:nowrap; }
+  h1 em svg { position:absolute; left:-4%; bottom:-14px; width:108%; height:18px; }
+  p.lead { color:var(--sub); font-size:24px; line-height:1.45; margin:18px auto 0; max-width:24em; }
+  #drop { display:block; position:relative; max-width:620px; margin:0 auto; padding:40px 20px 34px; text-align:center;
+    background:#fff; border:3px solid var(--ink); border-radius:var(--wobble); cursor:pointer;
+    box-shadow:6px 7px 0 var(--mustard); transition:transform .15s, box-shadow .15s; }
+  #drop:hover, #drop.over { transform:translate(-2px,-3px) rotate(-.6deg); box-shadow:9px 11px 0 var(--mustard); }
+  #drop svg { width:74px; height:74px; display:block; margin:0 auto 6px; }
+  #drop strong { display:block; font-size:29px; }
+  #drop span { color:var(--sub); font-size:20px; }
+  .row { text-align:center; margin-top:22px; }
+  button, select { font:inherit; font-weight:700; color:var(--ink); background:#fff; cursor:pointer; padding:8px 20px;
+    border:2.5px solid var(--ink); border-radius:var(--wobble); box-shadow:3px 4px 0 var(--ink); transition:transform .1s, box-shadow .1s; }
+  button:hover { transform:translate(-1px,-2px); box-shadow:4px 6px 0 var(--ink); }
+  button:active { transform:translate(2px,3px); box-shadow:1px 1px 0 var(--ink); }
+  button.primary { background:var(--red); color:#fff; }
+  .privacy { text-align:center; color:var(--sub); font-size:20px; margin:18px 0 0; }
+  .privacy b { color:var(--green); }
+  details { max-width:620px; margin:14px auto 0; color:var(--sub); font-size:20px; line-height:1.5; text-align:center; }
+  summary { cursor:pointer; }
+  #err { color:#b3261e; text-align:center; margin-top:14px; }
+  #bar { display:none; justify-content:center; align-items:center; gap:16px 14px; margin:54px 0 30px; flex-wrap:wrap; }
+  #cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:34px 26px; }
+  figure { margin:0; position:relative; }
+  figure:nth-child(odd) { transform:rotate(-1.2deg); }
+  figure:nth-child(even) { transform:rotate(1deg); }
+  figure::before { content:""; position:absolute; top:-13px; left:50%; width:92px; height:28px; margin-left:-46px; z-index:1;
+    background:rgba(242,177,52,.75); transform:rotate(-3deg); border-radius:3px; }
+  figure:nth-child(3n)::before { background:rgba(228,87,46,.6); transform:rotate(4deg); }
+  figure:nth-child(3n+1)::before { background:rgba(47,125,91,.55); }
+  figure canvas { width:100%; height:auto; display:block; border-radius:10px; box-shadow:0 8px 22px rgba(58,43,43,.18); }
+  figure button { display:block; margin:14px auto 0; font-size:19px; padding:5px 16px; }
+  #cats { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; flex-basis:100%; }
+  #cats button[aria-pressed="true"] { background:var(--mustard); }
+  .check { font-weight:700; cursor:pointer; }
+  .check input { width:20px; height:20px; accent-color:var(--red); vertical-align:-3px; }
+  #count { text-align:center; color:var(--sub); margin:-14px 0 30px; }
+  .tag { position:absolute; top:14px; right:-8px; z-index:2; font-size:17px; font-weight:700; padding:1px 12px; color:#fff;
+    background:var(--ink); border-radius:var(--wobble); transform:rotate(5deg); }
+  .tag.funny { background:#d9860b; } .tag.spicy { background:var(--red); } .tag.love { background:#e0688a; } .tag.warm { background:var(--green); }
+  footer { text-align:center; color:var(--sub); font-size:18px; margin-top:70px; }
+</style>
+</head>
+<body>
+<svg class="garland" viewBox="0 0 1200 74" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M-10 8 Q150 70 300 22 T600 26 T900 20 T1210 14" fill="none" stroke="#3a2b2b" stroke-width="3" stroke-linecap="round"/>
+  <g stroke="#3a2b2b" stroke-width="2.5">
+    <ellipse cx="70" cy="40" rx="9" ry="13" fill="#e4572e"/><ellipse cx="170" cy="55" rx="9" ry="13" fill="#f2b134"/>
+    <ellipse cx="265" cy="38" rx="9" ry="13" fill="#2f7d5b"/><ellipse cx="370" cy="30" rx="9" ry="13" fill="#e4572e"/>
+    <ellipse cx="470" cy="42" rx="9" ry="13" fill="#7fb7e6"/><ellipse cx="565" cy="40" rx="9" ry="13" fill="#f2b134"/>
+    <ellipse cx="665" cy="30" rx="9" ry="13" fill="#2f7d5b"/><ellipse cx="765" cy="38" rx="9" ry="13" fill="#e4572e"/>
+    <ellipse cx="860" cy="36" rx="9" ry="13" fill="#f2b134"/><ellipse cx="960" cy="28" rx="9" ry="13" fill="#7fb7e6"/>
+    <ellipse cx="1060" cy="34" rx="9" ry="13" fill="#2f7d5b"/><ellipse cx="1150" cy="32" rx="9" ry="13" fill="#e4572e"/>
+  </g>
+</svg>
+<main>
+  <header>
+    <h1>우리의 <em>연말결산<svg viewBox="0 0 200 18" preserveAspectRatio="none" aria-hidden="true"><path d="M3 11 Q40 2 80 10 T150 8 T197 9" fill="none" stroke="#f2b134" stroke-width="6" stroke-linecap="round"/></svg></em></h1>
+    <p class="lead">카톡 대화 파일을 넣으면, 올해 우리가 나눈 이야기를 손그림 카드로 만들어 드려요. 커플, 친구, 가족, 직장 단톡방 모두 돼요.</p>
+  </header>
+
+  <label id="drop">
+    <svg viewBox="0 0 80 80" fill="none" stroke="#3a2b2b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M9 24 Q8 19 14 19 L66 18 Q72 18 71 25 L72 58 Q72 63 66 63 L15 64 Q9 64 9 58 Z" fill="#fff"/>
+      <path d="M10 23 L40 45 L71 23"/>
+      <path d="M40 36 C34 28 27 34 31 40 C34 45 40 48 40 48 C40 48 47 45 50 40 C54 34 46 28 40 36 Z" fill="#e4572e"/>
+    </svg>
+    <strong>대화 파일을 여기에 쏙 넣어 주세요</strong>
+    <span>눌러서 고르기 · .csv 또는 .txt</span>
+    <input id="file" type="file" accept=".csv,.txt,text/plain,text/csv" hidden>
+  </label>
+  <div class="row"><button id="sample">커플 예시 보기</button> <button id="sample2">단톡방 예시 보기</button></div>
+  <p class="privacy"><b>대화는 이 기기 밖으로 나가지 않아요.</b> 계산은 전부 브라우저 안에서만 해요.</p>
+  <details>
+    <summary>대화 파일은 어떻게 받나요?</summary>
+    휴대폰: 채팅방 → 오른쪽 위 메뉴 → 설정(톱니) → 대화 내용 내보내기 → 텍스트만 보내기<br>
+    컴퓨터: 채팅방 → 메뉴 → 대화 내용 → 대화 내보내기
+  </details>
+  <div id="err"></div>
+
+  <div id="bar">
+    <div id="cats" role="group" aria-label="어떤 사이인가요"></div>
+    <select id="year" aria-label="연도"></select>
+    <label class="check"><input id="spicy" type="checkbox" checked> 매운맛 카드 포함</label>
+    <button id="all" class="primary">카드 전부 저장</button>
+  </div>
+  <p id="count"></p>
+  <div id="cards"></div>
+  <footer>올해도 수고했어요, 우리.</footer>
+</main>
+
+<script src="analyze.js"></script>
+<script>
+'use strict';
+const W = 1080, H = 1920, M = 110;
+const FONT = '"Gaegu","Apple SD Gothic Neo",sans-serif';
+const RED = '#e4572e', GREEN = '#2f7d5b', MUSTARD = '#f2b134', BLUE = '#7fb7e6', PINK = '#f6a5b5', INK = '#3a2b2b', CREAM = '#fff8ea';
+// [종이색, 펜색, 강조색, 아래쪽 그림]
+const THEMES = [
+  ['#fff8ea', INK, RED, 'tree'], ['#ffe9e2', INK, GREEN, 'gifts'], ['#e7f3e6', INK, RED, 'hearts'],
+  ['#e5eefa', INK, MUSTARD, 'mugs'], ['#fff3cf', INK, GREEN, 'moon'], ['#fde6ea', INK, RED, 'gifts'],
+  ['#234d3c', CREAM, MUSTARD, 'snow'],
+];
+let messages = [];
+const drawn = new Set(); // 카드에 실제로 쓴 글자. 이 글자들의 글꼴 조각을 받아 온 뒤 다시 그린다.
+
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString('ko-KR');
+const hourLabel = h => (h < 12 ? '오전 ' : '오후 ') + (h % 12 === 0 ? 12 : h % 12) + '시';
+const dateLabel = k => { const [, m, d] = k.split('-'); return +m + '월 ' + +d + '일'; };
+const replyLabel = min => min == null ? '-' : min < 1 ? '1분 안에' : min < 60 ? Math.round(min) + '분' : (min / 60).toFixed(1) + '시간';
+
+// ---------- 손그림 도우미 ----------
+// 같은 카드는 언제 그려도 같은 모양이 나오도록 씨앗값이 있는 난수를 쓴다.
+function rng(seed) { let s = seed * 2654435761 % 4294967296; return () => (s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296; }
+
+function pen(x, color, width = 7) { x.strokeStyle = color; x.lineWidth = width; x.lineCap = 'round'; x.lineJoin = 'round'; }
+
+// 점들을 살짝 흔들어 잇는다. 손으로 두 번 덧그린 느낌을 내려고 두 번 긋는다.
+function wobble(x, r, pts, closed, jitter = 5, passes = 2) {
+  for (let p = 0; p < passes; p++) {
+    const q = pts.map(([px, py]) => [px + (r() - .5) * jitter * 2, py + (r() - .5) * jitter * 2]);
+    x.beginPath(); x.moveTo(q[0][0], q[0][1]);
+    const n = closed ? q.length : q.length - 1;
+    for (let i = 0; i < n; i++) {
+      const a = q[i], b = q[(i + 1) % q.length];
+      const mx = (a[0] + b[0]) / 2 + (r() - .5) * jitter * 2, my = (a[1] + b[1]) / 2 + (r() - .5) * jitter * 2;
+      x.quadraticCurveTo(mx, my, b[0], b[1]);
+    }
+    x.stroke();
+  }
+}
+function fillShape(x, pts, color, dx = 9, dy = 9) { // 색이 선 밖으로 살짝 삐져나온 느낌
+  x.save(); x.fillStyle = color; x.beginPath(); x.moveTo(pts[0][0] + dx, pts[0][1] + dy);
+  for (const p of pts.slice(1)) x.lineTo(p[0] + dx, p[1] + dy); x.closePath(); x.fill(); x.restore();
+}
+function rectPts(px, py, w, h) { return [[px, py], [px + w / 2, py], [px + w, py], [px + w, py + h / 2], [px + w, py + h], [px + w / 2, py + h], [px, py + h], [px, py + h / 2]]; }
+function box(x, r, px, py, w, h, fill, ink, lw = 7) { if (fill) fillShape(x, rectPts(px, py, w, h), fill); pen(x, ink, lw); wobble(x, r, rectPts(px, py, w, h), true, 4); }
+
+function star(x, r, cx, cy, R, fill, ink) {
+  const pts = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? R * .45 : R; pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]); }
+  if (fill) fillShape(x, pts, fill, 5, 5); pen(x, ink, 5); wobble(x, r, pts, true, 2.5);
+}
+function heart(x, r, cx, cy, s, fill, ink) {
+  const pts = [[0, .35], [-.5, -.2], [-.95, -.1], [-1, .35], [-.55, .9], [0, 1.3], [.55, .9], [1, .35], [.95, -.1], [.5, -.2]].map(([a, b]) => [cx + a * s, cy + b * s]);
+  if (fill) fillShape(x, pts, fill, 5, 5); pen(x, ink, 5); wobble(x, r, pts, true, 2.5);
+}
+function flake(x, r, cx, cy, R, ink) {
+  pen(x, ink, 4);
+  for (let i = 0; i < 3; i++) { const a = i * Math.PI / 3 + r() * .3; wobble(x, r, [[cx - Math.cos(a) * R, cy - Math.sin(a) * R], [cx + Math.cos(a) * R, cy + Math.sin(a) * R]], false, 1.5, 1); }
+}
+function dots(x, r, n, color, y0 = 0, y1 = H) {
+  x.save(); x.fillStyle = color;
+  for (let i = 0; i < n; i++) { x.beginPath(); x.arc(60 + r() * (W - 120), y0 + r() * (y1 - y0), 4 + r() * 7, 0, 7); x.fill(); }
+  x.restore();
+}
+function garland(x, r, y, ink) {
+  const cols = [RED, MUSTARD, GREEN, BLUE, PINK];
+  const pts = []; for (let i = 0; i <= 8; i++) pts.push([40 + i * (W - 80) / 8, y + (i % 2 ? 62 : 0)]);
+  pen(x, ink, 5); wobble(x, r, pts, false, 4, 1);
+  for (let i = 0; i < 15; i++) {
+    const t = (i + .5) / 15, px = 40 + t * (W - 80), seg = t * 8, f = seg - Math.floor(seg);
+    const py = y + (Math.floor(seg) % 2 ? 62 - f * 62 : f * 62) + 22;
+    x.save(); x.translate(px, py); x.rotate((r() - .5) * .6);
+    x.fillStyle = cols[i % cols.length]; x.beginPath(); x.ellipse(4, 4, 15, 23, 0, 0, 7); x.fill();
+    pen(x, ink, 4); x.beginPath(); x.ellipse(0, 0, 15, 23, 0, 0, 7); x.stroke(); x.restore();
+  }
+}
+function tree(x, r, cx, base, h, ink) {
+  const w = h * .62;
+  box(x, r, cx - 22, base - h * .14, 44, h * .14, '#b07a4f', ink, 5);
+  for (let i = 0; i < 3; i++) {
+    const top = base - h + i * h * .24, bot = top + h * .42, half = w * (.36 + i * .16);
+    const pts = [[cx, top], [cx + half, bot], [cx, bot - 12], [cx - half, bot]];
+    fillShape(x, pts, GREEN, 7, 7); pen(x, ink, 6); wobble(x, r, pts, true, 4);
+  }
+  star(x, r, cx, base - h - 18, 40, MUSTARD, ink);
+  [[-.2, .45, RED], [.22, .6, MUSTARD], [-.05, .78, BLUE], [.3, .86, RED], [-.34, .84, PINK]].forEach(([dx, dy, c]) => {
+    x.fillStyle = c; x.beginPath(); x.arc(cx + dx * w, base - h + dy * h * .86, 13, 0, 7); x.fill();
+    pen(x, ink, 4); x.beginPath(); x.arc(cx + dx * w - 3, base - h + dy * h * .86 - 3, 13, 0, 7); x.stroke();
+  });
+}
+function gift(x, r, px, base, w, h, color, ink) {
+  box(x, r, px, base - h, w, h, color, ink, 6);
+  pen(x, ink, 6); wobble(x, r, [[px + w / 2, base - h], [px + w / 2, base]], false, 3, 1); wobble(x, r, [[px, base - h / 2], [px + w, base - h / 2]], false, 3, 1);
+  wobble(x, r, [[px + w / 2, base - h], [px + w / 2 - 34, base - h - 38], [px + w / 2 - 50, base - h - 8], [px + w / 2, base - h]], true, 3, 1);
+  wobble(x, r, [[px + w / 2, base - h], [px + w / 2 + 34, base - h - 38], [px + w / 2 + 50, base - h - 8], [px + w / 2, base - h]], true, 3, 1);
+}
+function mug(x, r, px, base, color, ink) {
+  box(x, r, px, base - 120, 120, 120, color, ink, 6);
+  pen(x, ink, 6); wobble(x, r, [[px + 120, base - 95], [px + 165, base - 85], [px + 162, base - 40], [px + 120, base - 30]], false, 3);
+  pen(x, ink, 4);
+  for (let i = 0; i < 2; i++) wobble(x, r, [[px + 40 + i * 40, base - 140], [px + 28 + i * 40, base - 170], [px + 48 + i * 40, base - 195], [px + 36 + i * 40, base - 225]], false, 3, 1);
+}
+function ground(x, r, y, ink) { pen(x, ink, 6); wobble(x, r, [[70, y], [300, y + 8], [540, y - 4], [780, y + 8], [W - 70, y]], false, 5, 1); }
+
+function scene(x, r, kind, ink, accent) {
+  const base = 1690;
+  if (kind === 'tree') { ground(x, r, base, ink); tree(x, r, W - 250, base, 330, ink); gift(x, r, W - 500, base, 120, 100, RED, ink); gift(x, r, W - 640, base, 90, 70, MUSTARD, ink); }
+  if (kind === 'gifts') { ground(x, r, base, ink); gift(x, r, 560, base, 170, 150, GREEN, ink); gift(x, r, 760, base, 130, 100, MUSTARD, ink); gift(x, r, 440, base, 100, 80, RED, ink); star(x, r, 930, base - 220, 34, MUSTARD, ink); }
+  if (kind === 'hearts') { heart(x, r, 780, base - 250, 90, RED, ink); heart(x, r, 930, base - 110, 48, PINK, ink); heart(x, r, 620, base - 90, 38, MUSTARD, ink); }
+  if (kind === 'mugs') { ground(x, r, base, ink); mug(x, r, 560, base, RED, ink); mug(x, r, 770, base, GREEN, ink); heart(x, r, 745, base - 270, 30, PINK, ink); }
+  if (kind === 'moon') {
+    x.fillStyle = MUSTARD; x.beginPath(); x.arc(858, base - 172, 96, 0, 7); x.fill();
+    pen(x, ink, 6); const pts = []; for (let i = 0; i < 12; i++) pts.push([850 + Math.cos(i * Math.PI / 6) * 96, base - 180 + Math.sin(i * Math.PI / 6) * 96]); wobble(x, r, pts, true, 3);
+    star(x, r, 660, base - 250, 30, CREAM, ink); star(x, r, 560, base - 110, 22, CREAM, ink); star(x, r, 720, base - 60, 18, CREAM, ink);
+  }
+  if (kind === 'snow') { ground(x, r, base, ink); tree(x, r, 800, base, 300, ink); for (let i = 0; i < 9; i++) flake(x, r, 120 + r() * 840, 1380 + r() * 260, 16 + r() * 14, ink); }
+}
+
+function makeCard(i) {
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'), r = rng(i + 3);
+  const [paper, ink, accent, kind] = THEMES[i % THEMES.length];
+  x.fillStyle = paper; x.fillRect(0, 0, W, H);
+  dots(x, r, 26, ink === INK ? 'rgba(255,255,255,.75)' : 'rgba(255,248,234,.28)');
+  pen(x, ink, 6); wobble(x, r, rectPts(44, 44, W - 88, H - 88), true, 5);
+  garland(x, r, 118, ink);
+  scene(x, r, kind, ink, accent);
+  x.fillStyle = ink; x.textBaseline = 'top';
+  return { c, x, r, ink, accent };
+}
+function text(x, s, px, y, size, weight = 700, alpha = 1, maxW = W - M * 2) {
+  drawn.add(String(s));
+  x.save(); x.globalAlpha = alpha; x.font = `${weight} ${size}px ${FONT}`;
+  const lines = [];
+  for (const para of String(s).split('\n')) {
+    let line = '';
+    for (const ch of para) { if (x.measureText(line + ch).width > maxW && line) { lines.push(line); line = ch; } else line += ch; }
+    lines.push(line);
+  }
+  lines.forEach((l, i) => x.fillText(l, px, y + i * size * 1.2));
+  x.restore();
+  return y + lines.length * size * 1.2;
+}
+// 형광펜으로 밑줄 친 큰 글씨
+function marked(k, s, y, size, color) {
+  const { x, r } = k; x.save(); x.font = `700 ${size}px ${FONT}`;
+  // 한 줄에 안 들어가면 줄을 바꾸지 않고 글씨를 줄인다 (줄이 바뀌면 아래 글과 겹친다)
+  const full = x.measureText(s).width, room = W - M * 2 - 10;
+  if (full > room) { const big = size; size = Math.floor(size * room / full); y += (big - size) * .6; x.font = `700 ${size}px ${FONT}`; }
+  const w = Math.min(x.measureText(s).width, W - M * 2);
+  x.globalAlpha = .55; pen(x, color || k.accent, size * .3);
+  wobble(x, r, [[M - 6, y + size * .86], [M + w / 2, y + size * .82], [M + w + 10, y + size * .88]], false, 6, 1);
+  x.restore();
+  return text(x, s, M, y, size);
+}
+function label(k, s, y) { return text(k.x, s, M, y, 62, 700, .75); }
+function meter(k, px, y, w, h, ratio) {
+  const { x, r, ink, accent } = k;
+  x.save(); x.fillStyle = accent; x.globalAlpha = .9; x.fillRect(px + 6, y + 7, Math.max(12, (w - 8) * ratio), h - 8); x.restore();
+  pen(x, ink, 5); wobble(x, r, rectPts(px, y, w, h), true, 3);
+  pen(x, ink, 3); // 크레용 빗금
+  for (let hx = px + 18; hx < px + w * ratio - 8; hx += 26) wobble(x, r, [[hx, y + h - 8], [hx + 16, y + 8]], false, 2, 1);
+}
+function footer(k, r) { text(k.x, '우리의 ' + (r.year || '') + ' 연말결산', M, H - 170, 44, 700, .6); }
+
+// 오른쪽 끝을 맞춘 글씨
+function right(x, s, rx, y, size, weight = 700, alpha = 1) {
+  drawn.add(String(s)); x.save(); x.globalAlpha = alpha; x.font = `${weight} ${size}px ${FONT}`;
+  x.fillText(s, rx - x.measureText(s).width, y); x.restore();
+}
+// 한 줄 글씨. 폭을 넘으면 줄을 바꾸지 않고 줄인다 (이름이 긴 단톡방용)
+function fit(x, s, px, y, size, maxW, weight = 700, alpha = 1) {
+  x.save(); x.font = `${weight} ${size}px ${FONT}`; const w = x.measureText(s).width; x.restore();
+  if (w > maxW) { const small = Math.floor(size * maxW / w); y += (size - small) * .6; size = small; }
+  return text(x, s, px, y, size, weight, alpha, 99999);
+}
+// 이름 + 숫자 + 막대가 줄줄이 이어지는 순위표
+function ranking(k, rows, y, step = 150) {
+  const max = Math.max(...rows.map(r => r[2]), 1);
+  for (const [name, val, n] of rows) {
+    fit(k.x, name, M, y, 58, 540); right(k.x, val, W - M, y + 4, 52, 700, .85);
+    meter(k, M, y + 76, W - M * 2, 44, n / max); y += step;
+  }
+}
+// 손으로 그린 막대그래프
+function bars(k, values, hi, floor, height) {
+  const { x, r, ink, accent } = k, max = Math.max(...values, 1), bw = (W - M * 2) / values.length, gap = bw > 60 ? 16 : 10;
+  values.forEach((v, i) => {
+    const bh = Math.max(14, height * (v / max)), bx = M + i * bw + gap / 2;
+    if (i === hi) { x.fillStyle = accent; x.fillRect(bx + 4, floor - bh + 5, bw - gap, bh); }
+    pen(x, ink, 4); wobble(x, r, [[bx, floor], [bx, floor - bh], [bx + bw - gap, floor - bh], [bx + bw - gap, floor]], false, 2.5, 1);
+  });
+  x.fillStyle = ink;
+  pen(x, ink, 5); wobble(x, r, [[M - 10, floor], [W / 2, floor + 4], [W - M + 10, floor]], false, 3, 1);
+  return bw;
+}
+
+// ---------- 카드 ----------
+const CATS = { couple: '커플', friend: '친구', family: '가족', work: '직장' };
+const TAGS = { basic: '기본', funny: '웃긴', spicy: '매운맛', love: '러브러브', warm: '감동' };
+const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+let cat = 'couple';
+
+function buildCards(r, cat, spicy) {
+  const per = r.per, two = per.length === 2, group = per.length > 2, cards = [];
+  const Y = r.year ? '올해' : '지금까지';
+  const all = two ? '둘 다' : '다들';
+  const add = (tag, draw) => {
+    if (tag === 'spicy' && !spicy) return;
+    const k = makeCard(cards.length); draw(k); footer(k, r); k.c.dataset.tag = tag; cards.push(k.c);
+  };
+  const md = d => (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+  const pct = v => v < 1 ? '1%도 안 돼요' : Math.round(v) + '%';
+  // 어떤 항목에서 1등인 사람 (아무도 0보다 크지 않으면 없음)
+  const best = key => per.filter(p => p[key] > 0).sort((a, b) => b[key] - a[key])[0];
+
+  // 1. 표지
+  add('basic', k => {
+    const title = { couple: '우리가 나눈\n이야기', friend: '우리 우정\n결산', family: '우리 가족\n이야기', work: '올해도\n수고한 우리' }[cat];
+    marked(k, String(r.year || '우리의'), 330, 300);
+    text(k.x, title, M, 700, 150);
+    const sep = cat === 'couple' && two ? '  ♥  ' : ' · ';
+    const names = per.length <= 4 ? per.map(p => p.name).join(sep) : per.slice(0, 3).map(p => p.name).join(sep) + ' 외 ' + (per.length - 3) + '명';
+    fit(k.x, names, M, 1110, 76, W - M * 2, 700, .9);
+    text(k.x, md(r.firstDate) + '부터 ' + md(r.lastDate) + '까지', M, 1220, 52, 400, .7);
+  });
+
+  // 2. 전체 메시지 수
+  add('basic', k => {
+    label(k, Y + ' 주고받은 메시지', 320);
+    marked(k, fmt(r.totalMessages) + '개', 420, 250);
+    text(k.x, fmt(r.activeDays) + '일 동안 이야기했고\n가장 길게는 ' + r.bestStreak + '일 연속으로\n하루도 안 빠지고 떠들었어요', M, 800, 72);
+    text(k.x, '제일 수다스러웠던 날은\n' + dateLabel(r.topDay) + ' · ' + fmt(r.topDayCount) + '개', M, 1130, 58, 400, .8);
+  });
+
+  // 3. 누가 말이 많은가
+  if (two) add('basic', k => {
+    const [p1, p2] = per;
+    label(k, '말이 더 많은 쪽은', 320);
+    marked(k, p1.name, 420, 210);
+    let y = 780;
+    for (const p of [p1, p2]) {
+      fit(k.x, p.name, M, y, 68, 600); right(k.x, Math.round(p.share) + '%', W - M, y, 68);
+      meter(k, M, y + 96, W - M * 2, 62, p.share / 100);
+      text(k.x, fmt(p.count) + '개', M, y + 176, 46, 400, .7);
+      y += 290;
+    }
+  });
+  if (group) add('funny', k => {
+    label(k, '우리 방 수다 순위', 320);
+    marked(k, per[0].name, 410, 180);
+    text(k.x, '혼자서 전체의 ' + pct(per[0].share) + '를 말했어요', M, 640, 50, 400, .8);
+    ranking(k, per.slice(0, 4).map(p => [p.name, fmt(p.count) + '개', p.count]), 760);
+  });
+
+  // 4. 먼저 연락하는 사람, 답장 속도
+  if (two) add(cat === 'couple' ? 'love' : 'basic', k => {
+    const [p1, p2] = per;
+    const first = p1.firstContact >= p2.firstContact ? p1 : p2, other = first === p1 ? p2 : p1;
+    label(k, '하루를 먼저 여는 사람', 320);
+    marked(k, first.name, 420, 210);
+    text(k.x, fmt(first.firstContact) + '번 먼저 연락했어요\n' + other.name + ' 님은 ' + fmt(other.firstContact) + '번', M, 740, 72);
+    text(k.x, '답장은 보통 이만큼 만에', M, 1010, 54, 700, .75);
+    text(k.x, p1.name + '  ' + replyLabel(p1.medianReplyMin) + '\n' + p2.name + '  ' + replyLabel(p2.medianReplyMin), M, 1090, 84);
+  });
+  if (group) add('basic', k => {
+    const first = best('firstContact');
+    const fast = per.filter(p => p.medianReplyMin != null && p.count >= 10).sort((a, b) => a.medianReplyMin - b.medianReplyMin).slice(0, 3);
+    label(k, '하루를 먼저 여는 사람', 320);
+    marked(k, first.name, 420, 200);
+    text(k.x, fmt(first.firstContact) + '번이나 그날의 첫 톡을 보냈어요', M, 720, 56, 400, .85);
+    text(k.x, '답장이 빠른 순서', M, 900, 54, 700, .75);
+    fast.forEach((p, i) => { fit(k.x, (i + 1) + '. ' + p.name, M, 990 + i * 110, 76, 560); right(k.x, replyLabel(p.medianReplyMin), W - M, 1000 + i * 110, 60, 400, .85); });
+  });
+
+  // 5. 시간대
+  add('basic', k => {
+    label(k, '우리가 가장 자주 만난 시간', 320);
+    marked(k, hourLabel(r.topHour), 420, 220);
+    const bw = bars(k, r.byHour, r.topHour, 1130, 330);
+    text(k.x, '0시', M, 1146, 40, 400, .7); text(k.x, '12시', M + 12 * bw - 26, 1146, 40, 400, .7); text(k.x, '23시', W - M - 70, 1146, 40, 400, .7);
+    text(k.x, r.night ? '새벽에도 ' + fmt(r.night) + '번이나 떠들었어요' : '새벽에는 ' + all + ' 잘 자는 편이에요', M, 1250, 62);
+  });
+
+  // 6. 달·요일
+  add('basic', k => {
+    label(k, Y + ' 가장 뜨거웠던 달', 320);
+    marked(k, (r.topMonth + 1) + '월', 420, 220);
+    const bw = bars(k, r.byMonth, r.topMonth, 1130, 330);
+    for (let m = 0; m < 12; m++) text(k.x, String(m + 1), M + m * bw + bw / 2 - (m > 8 ? 22 : 12), 1146, 40, 400, .7);
+    text(k.x, '제일 자주 떠든 요일은 ' + WEEK[r.topWeekday] + '요일', M, 1250, 62);
+  });
+
+  // 7. 많이 한 말
+  add('basic', k => {
+    label(k, Y + ' 가장 많이 한 말', 320);
+    let y = 430;
+    r.topWords.slice(0, 5).forEach(([w, n], i) => {
+      text(k.x, (i + 1) + '.', M, y + 16, 70, 700, .55);
+      fit(k.x, w, M + 100, y, 112 - i * 8, 520); right(k.x, fmt(n) + '번', W - M, y + 30, 52, 400, .7);
+      y += 138;
+    });
+    if (per.length <= 3) {
+      text(k.x, '서로의 말버릇', M, 1160, 54, 700, .75);
+      text(k.x, per.map(p => p.name + '  ' + (p.signature.map(s => s[0]).join(' · ') || '-')).join('\n'), M, 1235, per.length === 3 ? 46 : 58);
+    }
+  });
+
+  // ----- 웃긴 카드 -----
+  if (r.laugh > 0) add('funny', k => {
+    const who = best('laugh'), long = best('maxK');
+    label(k, '같이 웃은 횟수', 320);
+    marked(k, fmt(r.laugh) + '번', 420, 240);
+    text(k.x, '웃음 담당은 ' + who.name + '\n혼자서 ' + fmt(who.laugh) + '번 웃었어요', M, 770, 72);
+    if (long && long.maxK >= 5) {
+      text(k.x, '한 번에 가장 길게 웃은 기록', M, 1020, 54, 700, .75);
+      text(k.x, 'ㅋ ' + long.maxK + '개', M, 1090, 130);
+      fit(k.x, long.name + ' 님, 숨은 쉬었나요', M, 1250, 56, W - M * 2, 400, .85);
+    }
+  });
+
+  { const p = best('monologue'), lp = best('longest');
+    if (p && p.monologue >= 5) add('funny', k => {
+      label(k, '답장 없이 혼자 달린 기록', 320);
+      marked(k, p.monologue + '연속', 420, 230);
+      text(k.x, p.name + ' 님이 쉬지 않고\n메시지 ' + p.monologue + '개를 보냈어요', M, 760, 72);
+      text(k.x, '끝까지 읽어 준 사람에게 박수를', M, 950, 52, 400, .8);
+      text(k.x, '가장 긴 메시지', M, 1090, 54, 700, .75);
+      fit(k.x, fmt(lp.longest) + '자 · ' + lp.name, M, 1160, 100, W - M * 2);
+    });
+  }
+
+  { const defs = [['새벽 요정', 'night', '번'], ['질문 폭격기', 'questions', '번'], ['사진 기자', 'photos', '장'], ['이모티콘 부자', 'emoticons', '개'],
+      ['단답 장인', 'short', '번'], ['하트 뿌리개', 'hearts', '개'], ['마지막 톡 담당', 'lastWord', '번']];
+    // 한 사람이 상을 다 가져가지 않게, 아직 상을 못 받은 사람 가운데 1등에게 먼저 준다.
+    const got = new Set();
+    const rows = defs.map(([t, key, unit]) => {
+      const rank = per.filter(p => p[key] > 0).sort((a, b) => b[key] - a[key]);
+      const p = rank.find(p => !got.has(p.name)) || rank[0];
+      if (p) got.add(p.name);
+      return [t, p, key, unit];
+    }).filter(d => d[1]).slice(0, 5);
+    if (rows.length >= 3) add('funny', k => {
+      label(k, Y + '의 시상식', 320);
+      rows.forEach(([t, p, key, unit], i) => {
+        const y = 440 + i * 178;
+        text(k.x, t, M, y, 46, 700, .7);
+        fit(k.x, p.name, M, y + 52, 80, 560); right(k.x, fmt(p[key]) + unit, W - M, y + 72, 54, 400, .85);
+      });
+    });
+  }
+
+  // ----- 숫자 모음 (모임 종류마다 다른 말을 센다) -----
+  { const sets = {
+      couple: ['love', '숫자로 보는 우리', [['사랑해', r.love], ['보고 싶어', r.miss], ['하트', r.hearts], ['잘 자', r.sleep]]],
+      friend: ['funny', '숫자로 보는 우리', [['같이 웃은 횟수', r.laugh], ['보낸 사진', r.photos], ['밥 얘기', r.meal], ['술 얘기', r.drink]]],
+      family: ['warm', '숫자로 보는 우리 가족', [['밥 얘기', r.meal], ['조심히', r.care], ['사랑해', r.love], ['통화', r.calls]]],
+      work: ['funny', '숫자로 보는 우리 팀', [['넵', r.yes], ['감사합니다', r.thanksF], ['확인', r.check], ['죄송합니다', r.sorryF]]],
+    };
+    const [tag, title, raw] = sets[cat], rows = raw.filter(d => d[1] > 0);
+    if (rows.length >= 2) add(tag, k => {
+      label(k, title, 320);
+      rows.forEach(([name, n], i) => {
+        const px = M + (i % 2) * 440, y = 470 + Math.floor(i / 2) * 400;
+        fit(k.x, fmt(n), px, y, 190, 400); text(k.x, name, px, y + 220, 58, 700, .8);
+      });
+      if (cat === 'couple' || cat === 'family') heart(k.x, k.r, 930, 340, 34, RED, k.ink);
+    });
+  }
+
+  // ----- 러브러브 -----
+  if (cat === 'couple' && r.love > 0) add('love', k => {
+    const who = best('love');
+    label(k, '사랑한다는 말', 320);
+    marked(k, fmt(r.love) + '번', 420, 240);
+    text(k.x, '더 자주 말한 사람은 ' + who.name, M, 740, 60, 400, .85);
+    ranking(k, per.slice(0, 3).map(p => [p.name, fmt(p.love) + '번', p.love]), 860, 170);
+    if (r.miss) text(k.x, '보고 싶다는 말은 ' + fmt(r.miss) + '번', M, 1240, 62);
+  });
+
+  // ----- 감동 -----
+  if (r.thanks + r.cheer > 0) add('warm', k => {
+    const who = best('thanks') || best('cheer');
+    label(k, '서로에게 건넨 따뜻한 말', 320);
+    marked(k, fmt(r.thanks + r.cheer) + '번', 420, 240);
+    text(k.x, '고마워  ' + fmt(r.thanks) + '번\n수고했어 · 힘내  ' + fmt(r.cheer) + '번', M, 770, 76);
+    text(k.x, '고맙다는 말을 가장 자주 한 사람', M, 1040, 54, 700, .75);
+    fit(k.x, who.name, M, 1110, 130, W - M * 2);
+  });
+
+  // ----- 매운맛 (민감할 수 있는 카드) -----
+  { const s = r.silence, days = s.ms / 864e5;
+    if (days >= 1) add('spicy', k => {
+      label(k, '가장 길었던 침묵', 320);
+      marked(k, days >= 2 ? Math.floor(days) + '일' : Math.round(s.ms / 36e5) + '시간', 420, 250);
+      text(k.x, md(s.from) + '부터 ' + md(s.to) + '까지\n아무 말도 없었어요', M, 790, 68);
+      text(k.x, '침묵을 먼저 깬 사람', M, 1030, 54, 700, .75);
+      fit(k.x, s.brokenBy, M, 1100, 130, W - M * 2);
+    });
+    else if (r.spanDays >= 14) add('warm', k => {
+      label(k, '가장 길었던 침묵', 320);
+      marked(k, Math.max(1, Math.round(s.ms / 36e5)) + '시간', 420, 250);
+      text(k.x, '하루 넘게 조용했던 적이\n한 번도 없어요', M, 800, 80);
+    });
+  }
+
+  if (r.sorry > 0) add('spicy', k => {
+    const who = best('sorry'), last = per.filter(p => p.lastWord > 0).sort((a, b) => b.lastWord - a.lastWord).slice(0, 3);
+    label(k, '미안하다는 말', 320);
+    marked(k, fmt(r.sorry) + '번', 420, 240);
+    text(k.x, '더 많이 사과한 사람은\n' + who.name + ' · ' + fmt(who.sorry) + '번', M, 760, 68);
+    if (last.length) {
+      text(k.x, '답을 못 받고 대화가 끝난 횟수', M, 1010, 52, 700, .75);
+      last.forEach((p, i) => { fit(k.x, p.name, M, 1085 + i * 92, 66, 560); right(k.x, fmt(p.lastWord) + '번', W - M, 1090 + i * 92, 58, 400, .85); });
+    }
+  });
+
+  if (per.length >= 4) add('spicy', k => {
+    const p = per[per.length - 1];
+    label(k, '조용히 지켜본 사람', 320);
+    marked(k, p.name, 420, 210);
+    text(k.x, Y + ' 보낸 메시지 ' + fmt(p.count) + '개\n전체의 ' + pct(p.share), M, 760, 72);
+    text(k.x, '그래도 다 읽고 있었을 거예요', M, 1010, 56, 400, .85);
+  });
+
+  if (cat === 'work') add('spicy', k => {
+    const who = best('weekend');
+    label(k, '퇴근 후에도 울린 메시지', 320);
+    marked(k, fmt(r.late) + '개', 420, 240);
+    text(k.x, '저녁 7시부터 아침 7시 사이\n전체의 ' + pct(r.late / r.totalMessages * 100), M, 770, 68);
+    text(k.x, '주말에 온 메시지 ' + fmt(r.weekend) + '개', M, 1010, 68);
+    if (who) { text(k.x, '주말에 가장 부지런했던 사람', M, 1130, 52, 700, .75); fit(k.x, who.name, M, 1200, 96, W - M * 2); }
+  });
+
+  // ----- 마지막 장 -----
+  add('warm', k => {
+    const bye = { couple: '내년에도 잘 부탁해', friend: '내년에도 떠들자', family: '내년에도 건강하게', work: '내년에도 잘 부탁드려요' }[cat];
+    let y = 320;
+    if (r.firstMessage) {
+      const q = r.firstMessage.text.replace(/\s+/g, ' ').trim();
+      label(k, (r.year ? '올해의' : '우리의') + ' 첫 마디', y);
+      y = text(k.x, '“' + (q.length > 30 ? q.slice(0, 30) + '…' : q) + '”', M, 420, q.length > 9 ? 62 : 84);
+      y = fit(k.x, r.firstMessage.user + ' · ' + md(r.firstMessage.t), M, y + 14, 50, W - M * 2, 400, .75) + 90;
+    }
+    y = text(k.x, fmt(r.spanDays) + '일 가운데 ' + fmt(r.activeDays) + '일,\n' + Math.round(r.activeDays / r.spanDays * 100) + '%의 날을 함께했어요', M, Math.max(y, 820), 68);
+    marked(k, bye, y + 70, 104);
+  });
+
+  return cards;
+}
+
+// ---------- 화면 ----------
+async function render() {
+  const r = UriWrapped.analyze(messages, +$('year').value || null);
+  const boxEl = $('cards'); boxEl.textContent = '';
+  if (!r) return;
+  const spicy = $('spicy').checked;
+  // 웹 글꼴은 글자 묶음별로 나뉘어 내려온다. 한 번 그려서 쓸 글자를 모으고,
+  // 그 글자들의 글꼴이 다 도착한 뒤에 다시 그려야 일부 글자만 다른 글꼴로 나오지 않는다.
+  drawn.clear(); buildCards(r, cat, spicy);
+  const chars = [...new Set([...drawn].join(''))].join('');
+  try { await Promise.all([document.fonts.load('700 80px Gaegu', chars), document.fonts.load('400 40px Gaegu', chars)]); } catch (e) {}
+  boxEl.textContent = '';
+  buildCards(r, cat, spicy).forEach((c, i) => {
+    const f = document.createElement('figure'), b = document.createElement('button'), t = document.createElement('span');
+    t.className = 'tag ' + c.dataset.tag; t.textContent = TAGS[c.dataset.tag];
+    b.textContent = '이 카드 저장'; b.onclick = () => save(c, i);
+    f.append(t, c, b); boxEl.append(f);
+  });
+  $('count').textContent = r.people.length + '명 · 카드 ' + boxEl.children.length + '장';
+}
+function save(canvas, i) {
+  canvas.toBlob(blob => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = `우리의-연말결산-${i + 1}.png`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }, 'image/png');
+}
+function setCat(c) {
+  cat = c;
+  document.querySelectorAll('#cats button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cat === c));
+}
+async function load(file) {
+  $('err').textContent = '';
+  try { messages = UriWrapped.parse(await file.text()); } catch (e) { messages = []; }
+  if (messages.length < 10) {
+    $('err').textContent = '대화를 읽지 못했어요. 카카오톡에서 내보낸 .csv 또는 .txt 파일이 맞는지 확인해 주세요.';
+    $('bar').style.display = 'none'; $('cards').textContent = ''; return;
+  }
+  const years = [...new Set(messages.map(m => m.t.getFullYear()))].sort((a, b) => b - a);
+  $('year').innerHTML = years.map(y => `<option value="${y}">${y}년</option>`).join('') + '<option value="">전체 기간</option>';
+  // 처음에는 사람 수로 짐작한다: 둘이면 커플, 셋 이상이면 친구. 위 단추로 바꿀 수 있다.
+  setCat(new Set(messages.map(m => m.user)).size > 2 ? 'friend' : 'couple');
+  $('spicy').checked = true;
+  $('bar').style.display = 'flex';
+  await render();
+  $('bar').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+const drop = $('drop');
+$('file').onchange = e => e.target.files[0] && load(e.target.files[0]);
+['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => e.dataTransfer.files[0] && load(e.dataTransfer.files[0]));
+$('year').onchange = render;
+$('spicy').onchange = render;
+$('cats').innerHTML = Object.keys(CATS).map(c => `<button data-cat="${c}" aria-pressed="false">${CATS[c]}</button>`).join('');
+$('cats').onclick = e => {
+  const c = e.target.dataset && e.target.dataset.cat; if (!c) return;
+  setCat(c);
+  $('spicy').checked = c !== 'work'; // 직장 대화는 민감한 카드를 기본으로 끈다
+  render();
+};
+const sample = name => async () => load(new File([await (await fetch(name)).text()], name));
+$('sample').onclick = sample('sample.csv');
+$('sample2').onclick = sample('sample-group.csv');
+$('all').onclick = () => [...document.querySelectorAll('#cards canvas')].forEach((c, i) => setTimeout(() => save(c, i), i * 250));
+</script>
+</body>
+</html>
