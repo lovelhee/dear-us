@@ -39,7 +39,8 @@
   summary { cursor:pointer; }
   #err { color:#b3261e; text-align:center; margin-top:14px; }
   #bar { display:none; justify-content:center; align-items:center; gap:16px 14px; margin:54px 0 30px; flex-wrap:wrap; }
-  #cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:34px 26px; }
+  #cards { display:grid; grid-template-columns:repeat(3,1fr); gap:34px 26px; }
+  @media (max-width:640px) { #cards { grid-template-columns:1fr; } }
   figure { margin:0; position:relative; }
   figure:nth-child(odd) { transform:rotate(-1.2deg); }
   figure:nth-child(even) { transform:rotate(1deg); }
@@ -555,42 +556,105 @@ function buildCards(r, cat, spicy) {
     marked(k, bye, y + 70, 104);
   });
 
-  // ----- 맨 끝: 우리의 결론 포스터 -----
-  add('warm', k => {
-    const c = conclusion(r, cat), { x, ink, accent } = k, cols = [MUSTARD, PINK, BLUE];
-    const thanks = { couple: '올해도 고마웠어, 내 사람', friend: group ? '올해도 고마웠다 얘들아' : '올해도 고마웠다 친구야', family: '올해도 고마워요 우리 가족', work: '올해도 고생 많으셨어요' }[cat];
-    pen(x, accent, 4); wobble(x, k.r, rectPts(74, 74, W - 148, H - 148), true, 4, 1); // 포스터 느낌의 안쪽 테두리
-    // 오른쪽 위에 비뚤게 붙인 동그란 스티커
-    x.save(); x.translate(868, 392); x.rotate(-.2);
-    x.fillStyle = PINK; x.beginPath(); x.arc(5, 6, 96, 0, 7); x.fill();
-    pen(x, ink, 5); x.beginPath(); x.arc(0, 0, 96, 0, 7); x.stroke();
-    x.fillStyle = INK; text(x, '최종', -52, -66, 56); text(x, '결론', -52, 0, 56);
-    x.restore(); x.fillStyle = ink;
-    text(x, (r.year ? r.year + ' ' : '') + (group ? '우리 방 결산' : '우리 사이 결산'), M, 300, 54, 700, .75);
-    text(x, group ? '우리 방은' : '우리는', M, 390, 84);
-    marked(k, c.relation, 500, 124);
-    if (c.people.length <= 2) {
-      let y = 730;
-      c.people.forEach((p, i) => {
-        fit(x, cat === 'work' ? p.name + ' 님은' : eun(p.name), M, y, 58, W - M * 2, 700, .85);
-        x.fillStyle = cols[i]; fit(x, p.title, M, y + 72, 112, W - M * 2); x.fillStyle = ink;
-        fit(x, p.desc, M, y + 208, 50, W - M * 2, 400, .9);
-        fit(x, '내년 미션: ' + p.tip, M, y + 276, 50, W - M * 2);
-        y += 400;
+  // ----- 줄 맞추기: 마지막 줄을 결산 포스터 석 장으로 꽉 채우려고, 앞쪽 카드 수를 3의 배수로 맞춘다 -----
+  const extras = [
+    k => {
+      label(k, '제일 자주 떠든 요일', 320);
+      marked(k, WEEK[r.topWeekday] + '요일', 420, 220);
+      const bw = bars(k, r.byWeekday, r.topWeekday, 1130, 330);
+      WEEK.forEach((d, i) => text(k.x, d, M + i * bw + bw / 2 - 20, 1146, 44, 400, .75));
+      text(k.x, '주말에 나눈 톡은 ' + fmt(r.weekend) + '개', M, 1250, 62);
+    },
+    k => {
+      const avg = r.totalMessages / r.activeDays, times = r.topDayCount / avg;
+      label(k, '제일 수다스러웠던 날', 320);
+      marked(k, dateLabel(r.topDay), 420, 210);
+      text(k.x, '하루에 ' + fmt(r.topDayCount) + '개를 주고받았어요', M, 760, 64);
+      if (times >= 1.5) text(k.x, '평소의 ' + (times >= 10 ? Math.round(times) : times.toFixed(1)) + '배', M, 880, 110);
+      text(k.x, '무슨 일이 있었던 걸까요', M, 1060, 54, 400, .8);
+    },
+  ];
+  while (cards.length % 3 !== 0 && extras.length) add('basic', extras.shift());
+
+  // ----- 맨 끝 한 줄: 결산 포스터 석 장 -----
+  { const c = conclusion(r, cat), cols = [MUSTARD, PINK, BLUE], POSTER = ['#234d3c', CREAM, MUSTARD, 'none'];
+    const head = (r.year ? r.year + ' ' : '') + (group ? '우리 방 결산' : '우리 사이 결산');
+    const duo = c.people.length <= 2;
+    // 포스터 공통: 안쪽 금색 테두리, 비뚤게 붙인 스티커, 머리글
+    const frame = (k, n, title) => {
+      const { x, ink, accent } = k;
+      pen(x, accent, 4); wobble(x, k.r, rectPts(74, 74, W - 148, H - 148), true, 4, 1);
+      x.save(); x.translate(868, 392); x.rotate(-.2);
+      x.fillStyle = cols[n - 1]; x.beginPath(); x.arc(5, 6, 96, 0, 7); x.fill();
+      pen(x, ink, 5); x.beginPath(); x.arc(0, 0, 96, 0, 7); x.stroke();
+      x.fillStyle = INK; text(x, '결론', -52, -66, 56); text(x, n + '/3', -44, 0, 56);
+      x.restore(); x.fillStyle = ink;
+      text(x, head, M, 300, 54, 700, .75);
+      text(x, title, M, 390, 84);
+    };
+    const sparkle = k => {
+      star(k.x, k.r, 990, 1500, 24, MUSTARD, k.ink); star(k.x, k.r, 850, 1670, 18, CREAM, k.ink);
+      for (let i = 0; i < 6; i++) flake(k.x, k.r, 420 + k.r() * 520, 1690 + k.r() * 90, 12 + k.r() * 8, k.ink);
+    };
+
+    // 1/3 우리는 어떤 사이
+    add('warm', k => {
+      const { x, ink } = k;
+      frame(k, 1, group ? '우리 방은' : '우리는');
+      marked(k, c.relation, 500, 124);
+      [[fmt(r.totalMessages) + '개', Y + ' 주고받은 톡'], [fmt(r.activeDays) + '일', '함께 떠든 날'], [r.bestStreak + '일 연속', '하루도 안 빠진 최장 기록']].forEach(([big, small], i) => {
+        const y = 770 + i * 285;
+        x.fillStyle = cols[i]; fit(x, big, M, y, 150, W - M * 2); x.fillStyle = ink;
+        text(x, small, M, y + 168, 52, 400, .9);
       });
-    } else {
-      c.people.forEach((p, i) => {
-        const y = 720 + i * 118;
-        fit(x, p.name, M, y, 62, 360);
-        x.fillStyle = cols[i % 3]; right(x, p.title, W - M, y + 4, 56); x.fillStyle = ink;
+      sparkle(k);
+    }, POSTER);
+
+    // 2/3 이 사람은 이런 사람
+    add('warm', k => {
+      const { x, ink } = k;
+      frame(k, 2, '알고 보니');
+      if (duo) c.people.forEach((p, i) => {
+        const y = 600 + i * 500;
+        fit(x, cat === 'work' ? p.name + ' 님은' : eun(p.name), M, y, 66, W - M * 2, 700, .85);
+        x.fillStyle = cols[i]; fit(x, p.title, M, y + 86, 140, W - M * 2); x.fillStyle = ink;
+        fit(x, p.desc, M, y + 262, 58, W - M * 2, 400, .9);
       });
-      text(x, '내년 우리 방 미션', M, 1340, 50, 700, .75);
-      fit(x, c.groupTip, M, 1405, 64, W - M * 2);
-    }
-    fit(x, thanks, M, 1560, 76, 730);
-    heart(x, k.r, 930, 1590, 34, RED, ink); star(x, k.r, 990, 1500, 24, MUSTARD, ink); star(x, k.r, 850, 1670, 18, CREAM, ink);
-    for (let i = 0; i < 6; i++) flake(x, k.r, 420 + k.r() * 520, 1690 + k.r() * 90, 12 + k.r() * 8, ink);
-  }, ['#234d3c', CREAM, MUSTARD, 'none']);
+      else c.people.forEach((p, i) => {
+        const y = 580 + i * 196;
+        fit(x, p.name, M, y, 70, 360);
+        x.fillStyle = cols[i % 3]; right(x, p.title, W - M, y + 4, 64); x.fillStyle = ink;
+        fit(x, p.desc, M, y + 86, 44, W - M * 2, 400, .8);
+      });
+      sparkle(k);
+    }, POSTER);
+
+    // 3/3 내년 미션과 마무리 인사
+    add('warm', k => {
+      const { x, ink } = k;
+      const thanks = { couple: '올해도 고마웠어, 내 사람', friend: group ? '올해도 고마웠다 얘들아' : '올해도 고마웠다 친구야', family: '올해도 고마워요 우리 가족', work: '올해도 고생 많으셨어요' }[cat];
+      const bye = { couple: '내년에도 잘 부탁해', friend: '내년에도 떠들자', family: '내년에도 건강하게', work: '내년에도 잘 부탁드려요' }[cat];
+      frame(k, 3, '내년 미션');
+      if (duo) c.people.forEach((p, i) => {
+        const y = 590 + i * 300;
+        fit(x, p.name + (cat === 'work' ? ' 님의 미션' : '의 미션'), M, y, 58, W - M * 2, 700, .85);
+        x.fillStyle = cols[i]; fit(x, p.tip, M, y + 80, 96, W - M * 2); x.fillStyle = ink;
+      });
+      else {
+        c.people.forEach((p, i) => {
+          const y = 560 + i * 112;
+          fit(x, p.name, M, y, 58, 300);
+          x.fillStyle = cols[i % 3]; right(x, p.tip, W - M, y + 6, 48); x.fillStyle = ink;
+        });
+        text(x, '다 같이 할 미션', M, 1150, 50, 700, .75);
+        fit(x, c.groupTip, M, 1215, 80, W - M * 2);
+      }
+      marked(k, thanks, duo ? 1250 : 1400, 96);
+      text(x, bye, M, duo ? 1410 : 1550, 64, 400, .9);
+      heart(x, k.r, 930, duo ? 1440 : 1580, 34, RED, ink);
+      sparkle(k);
+    }, POSTER);
+  }
 
   return cards;
 }
