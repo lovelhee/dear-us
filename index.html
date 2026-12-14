@@ -54,9 +54,6 @@
   .check { font-weight:700; cursor:pointer; }
   .check input { width:20px; height:20px; accent-color:var(--red); vertical-align:-3px; }
   #count { text-align:center; color:var(--sub); margin:-14px 0 30px; }
-  .tag { position:absolute; top:14px; right:-8px; z-index:2; font-size:17px; font-weight:700; padding:1px 12px; color:#fff;
-    background:var(--ink); border-radius:var(--wobble); transform:rotate(5deg); }
-  .tag.funny { background:#d9860b; } .tag.spicy { background:var(--red); } .tag.love { background:#e0688a; } .tag.warm { background:var(--green); }
   footer { text-align:center; color:var(--sub); font-size:18px; margin-top:70px; }
 </style>
 </head>
@@ -308,7 +305,6 @@ function bars(k, values, hi, floor, height) {
 
 // ---------- 카드 ----------
 const CATS = { couple: '커플', friend: '친구', family: '가족', work: '직장' };
-const TAGS = { basic: '기본', funny: '웃긴', spicy: '매운맛', love: '러브러브', warm: '감동' };
 const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 let cat = 'couple';
 
@@ -573,10 +569,9 @@ async function render() {
   try { await Promise.all([document.fonts.load('700 80px Gaegu', chars), document.fonts.load('400 40px Gaegu', chars)]); } catch (e) {}
   boxEl.textContent = '';
   buildCards(r, cat, spicy).forEach((c, i) => {
-    const f = document.createElement('figure'), b = document.createElement('button'), t = document.createElement('span');
-    t.className = 'tag ' + c.dataset.tag; t.textContent = TAGS[c.dataset.tag];
+    const f = document.createElement('figure'), b = document.createElement('button');
     b.textContent = '이 카드 저장'; b.onclick = () => save(c, i);
-    f.append(t, c, b); boxEl.append(f);
+    f.append(c, b); boxEl.append(f);
   });
   $('count').textContent = r.people.length + '명 · 카드 ' + boxEl.children.length + '장';
 }
