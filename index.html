@@ -800,15 +800,52 @@ function setCat(c) {
 const b64 = bytes => { let t = ''; for (const b of bytes) t += String.fromCharCode(b); return btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const unb64 = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 const pipe = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+// 링크를 짧게 하려고 결과를 이름표 없는 숫자 줄로 눌러 담는다. 합계처럼 다시 계산할 수 있는 값은 싣지 않는다.
+// 이 목록의 순서는 이미 보낸 링크와의 약속이므로 바꾸지 말고, 새 항목은 맨 뒤에만 붙인다.
+const SHARE_KEYS = ['count', 'first', 'night', 'late', 'weekend', 'photos', 'emoticons', 'calls', 'questions', 'short', 'lastWord', 'funny',
+  'love', 'miss', 'laugh', 'hearts', 'sleep', 'sorry', 'sorryF', 'thanks', 'thanksF', 'cheer', 'meal', 'drink', 'care', 'yes', 'check',
+  'maxK', 'monologue', 'longest'];
+const mins = d => Math.round(d / 1000); // 초 단위로 싣는다
+function pack(o) {
+  const r = o.r, names = r.per.map(p => p.name), fm = r.firstMessage;
+  return [2, o.cat, o.spicy ? 1 : 0, r.year || 0,
+    [r.totalMessages, r.activeDays, r.spanDays, r.bestStreak, r.topDayCount], r.topDay,
+    [mins(r.firstDate), mins(r.lastDate)], r.byHour, r.byMonth, r.byWeekday,
+    r.topWords.slice(0, 5),
+    [mins(r.silence.ms), r.silence.from ? mins(r.silence.from) : 0, r.silence.to ? mins(r.silence.to) : 0, names.indexOf(r.silence.brokenBy)],
+    fm ? [names.indexOf(fm.user), fm.text.replace(/\s+/g, ' ').trim().slice(0, 31), mins(fm.t)] : 0,
+    r.per.map(p => [p.name, p.medianReplyMin == null ? -1 : Math.round(p.medianReplyMin * 1000) / 1000,
+      r.per.length <= 3 ? p.signature.map(w => w[0]).join(' ') : ''].concat(SHARE_KEYS.map(k => p[k] || 0)))];
+}
+function unpack(a) {
+  const [, cat, spicy, year, t, topDay, d, byHour, byMonth, byWeekday, topWords, sil, fm, rows] = a;
+  const at = m => new Date(m * 1000), top = v => v.indexOf(Math.max(...v));
+  const per = rows.map(row => {
+    const p = { name: row[0], medianReplyMin: row[1] < 0 ? null : row[1], signature: row[2] ? row[2].split(' ').map(w => [w, 0]) : [] };
+    SHARE_KEYS.forEach((k, i) => p[k] = row[3 + i] || 0);
+    p.share = p.count / t[0] * 100; p.firstContact = p.first;
+    return p;
+  });
+  const r = { year: year || null, people: per.map(p => p.name), totalMessages: t[0], activeDays: t[1], spanDays: t[2], bestStreak: t[3],
+    topDayCount: t[4], topDay, firstDate: at(d[0]), lastDate: at(d[1]), byHour, byMonth, byWeekday,
+    topHour: top(byHour), topMonth: top(byMonth), topWeekday: top(byWeekday), topWords,
+    silence: { ms: sil[0] * 1000, from: sil[1] ? at(sil[1]) : null, to: sil[2] ? at(sil[2]) : null, brokenBy: (per[sil[3]] || {}).name || null },
+    firstMessage: fm ? { user: (per[fm[0]] || per[0]).name, text: fm[1], t: at(fm[2]) } : null, per };
+  for (const k of SHARE_KEYS.slice(2, 27)) r[k] = per.reduce((n, p) => n + p[k], 0);
+  return { v: 1, cat, spicy: !!spicy, r };
+}
 async function encodeShare(obj) {
-  const raw = new TextEncoder().encode(JSON.stringify(obj));
+  const raw = new TextEncoder().encode(JSON.stringify(pack(obj)));
   if (typeof CompressionStream === 'undefined') return '0.' + b64(raw);
   return '1.' + b64(await pipe(raw, new CompressionStream('deflate-raw')));
 }
 async function decodeShare(str) {
   const [kind, body] = [str[0], str.slice(2)];
   const raw = kind === '1' ? await pipe(unb64(body), new DecompressionStream('deflate-raw')) : unb64(body);
-  const o = JSON.parse(new TextDecoder().decode(raw)), r = o.r, date = v => v ? new Date(v) : v;
+  let o = JSON.parse(new TextDecoder().decode(raw));
+  if (Array.isArray(o)) { if (o[0] !== 2) throw new Error('bad'); o = unpack(o); if (!CATS[o.cat] || !o.r.per.length) throw new Error('bad'); return o; }
+  // 아래는 처음에 쓰던 긴 형식의 링크를 계속 열 수 있게 남겨 둔 것
+  const r = o.r, date = v => v ? new Date(v) : v;
   if (o.v !== 1 || !CATS[o.cat] || !r || !Array.isArray(r.per) || !r.per.length) throw new Error('bad');
   r.firstDate = date(r.firstDate); r.lastDate = date(r.lastDate);
   r.silence.from = date(r.silence.from); r.silence.to = date(r.silence.to);
