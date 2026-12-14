@@ -61,6 +61,7 @@
   #toast { position:fixed; left:50%; bottom:34px; transform:translateX(-50%); z-index:9; background:var(--ink); color:#fff; padding:10px 22px;
     border-radius:var(--wobble); font-weight:700; opacity:0; pointer-events:none; transition:opacity .2s; }
   #toast.on { opacity:1; }
+  #cta { text-align:center; margin:56px 0 0; font-size:26px; }
   #count { text-align:center; color:var(--sub); margin:-14px 0 30px; }
   footer { text-align:center; color:var(--sub); font-size:18px; margin-top:70px; }
 </style>
@@ -119,6 +120,7 @@
   <p id="sharenote">공유 링크에는 대화 원문이 들어가지 않아요. 카드에 보이는 숫자, 이름, 자주 쓴 말, 첫 마디만 담겨요.</p>
   <p id="count"></p>
   <div id="cards"></div>
+  <p id="cta" hidden><a class="btn primary" href="./">나도 우리 대화로 만들어 보기</a></p>
   <footer>올해도 수고했어요, 우리.</footer>
 </main>
 
@@ -820,7 +822,7 @@ async function openShared() {
   catch (e) { $('err').textContent = '공유 링크가 잘렸거나 잘못됐어요. 링크를 다시 받아 주세요.'; return; }
   for (const id of ['cats', 'year', 'share']) $(id).hidden = true;
   document.querySelector('.check').hidden = true;
-  $('make').hidden = false;
+  $('make').hidden = false; $('cta').hidden = false;
   $('sharenote').style.display = 'block'; $('sharenote').textContent = '공유받은 연말결산이에요. 대화 원문은 이 링크에 들어 있지 않아요.';
   $('bar').style.display = 'flex';
   await render();
@@ -832,7 +834,7 @@ async function load(file) {
   if (shared) { // 공유받은 화면에서 자기 파일을 넣으면 평소 화면으로 돌아간다
     shared = null; history.replaceState(null, '', location.pathname);
     for (const id of ['cats', 'year', 'share']) $(id).hidden = false;
-    document.querySelector('.check').hidden = false; $('make').hidden = true;
+    document.querySelector('.check').hidden = false; $('make').hidden = true; $('cta').hidden = true;
     $('sharenote').textContent = '공유 링크에는 대화 원문이 들어가지 않아요. 카드에 보이는 숫자, 이름, 자주 쓴 말, 첫 마디만 담겨요.';
   }
   try { messages = UriWrapped.parse(await file.text()); } catch (e) { messages = []; }
