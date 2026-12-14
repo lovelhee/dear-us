@@ -115,7 +115,7 @@
     yes: /넵|넹|옙|알겠습니다/g,
     check: /확인/g,
   };
-  const COUNTS = ['count', 'first', 'night', 'late', 'weekend', 'photos', 'emoticons', 'calls', 'questions', 'short', 'lastWord'].concat(Object.keys(RX));
+  const COUNTS = ['count', 'first', 'night', 'late', 'weekend', 'photos', 'emoticons', 'calls', 'questions', 'short', 'lastWord', 'funny'].concat(Object.keys(RX));
 
   const dayKey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const median = a => { if (!a.length) return null; const s = a.slice().sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
@@ -136,7 +136,7 @@
     let prev = null, lastDayStarted = null, run = 0, firstMessage = null;
     let silence = { ms: 0, from: null, to: null, brokenBy: null };
     for (const m of msgs) {
-      const p = P[m.user], h = m.t.getHours(), wd = m.t.getDay();
+      const p = P[m.user], h = m.t.getHours(), wd = m.t.getDay(), before = prev;
       p.count++;
       byHour[h]++; byMonth[m.t.getMonth()]++; byWeekday[wd]++;
       const k = dayKey(m.t);
@@ -170,6 +170,8 @@
         continue;
       }
       if (!firstMessage) firstMessage = { user: m.user, text: m.text, t: m.t };
+      // 남을 웃긴 횟수: 내 말 바로 다음에 다른 사람이 ㅋㅋ나 ㅎㅎ로 답한 경우.
+      if (before && before.user !== m.user && /ㅋ{2,}|ㅎ{2,}/.test(m.text)) P[before.user].funny++;
       const len = m.text.trim().length;
       if (len > p.longest) p.longest = len;
       if (len <= 2) p.short++;

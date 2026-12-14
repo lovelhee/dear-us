@@ -437,8 +437,10 @@ function buildCards(r, cat, spicy) {
     });
   }
 
-  { const defs = [['새벽 요정', 'night', '번'], ['질문 폭격기', 'questions', '번'], ['사진 기자', 'photos', '장'], ['이모티콘 부자', 'emoticons', '개'],
-      ['단답 장인', 'short', '번'], ['하트 뿌리개', 'hearts', '개'], ['마지막 톡 담당', 'lastWord', '번']];
+  { // 읽씹 장인: 답장이 가장 느린 사람 (읽었는지는 알 수 없어서 답장 속도로 본다)
+    for (const p of per) p.slow = p.count >= 10 && p.medianReplyMin != null ? p.medianReplyMin : 0;
+    const defs = [['웃수저', 'funny', '번 웃김'], ['읽씹 장인', 'slow', ''], ['새벽 요정', 'night', '번'], ['물음표 살인마', 'questions', '번'],
+      ['단답 장인', 'short', '번'], ['전속 찍사', 'photos', '장'], ['이모티콘 부자', 'emoticons', '개'], ['마지막 톡 담당', 'lastWord', '번']];
     // 한 사람이 상을 다 가져가지 않게, 아직 상을 못 받은 사람 가운데 1등에게 먼저 준다.
     const got = new Set();
     const rows = defs.map(([t, key, unit]) => {
@@ -452,7 +454,7 @@ function buildCards(r, cat, spicy) {
       rows.forEach(([t, p, key, unit], i) => {
         const y = 440 + i * 178;
         text(k.x, t, M, y, 46, 700, .7);
-        fit(k.x, p.name, M, y + 52, 80, 560); right(k.x, fmt(p[key]) + unit, W - M, y + 72, 54, 400, .85);
+        fit(k.x, p.name, M, y + 52, 80, 560); right(k.x, key === 'slow' ? '답장까지 ' + replyLabel(p.slow) : fmt(p[key]) + unit, W - M, y + 72, 54, 400, .85);
       });
     });
   }
@@ -524,7 +526,7 @@ function buildCards(r, cat, spicy) {
 
   if (per.length >= 4) add('spicy', k => {
     const p = per[per.length - 1];
-    label(k, '조용히 지켜본 사람', 320);
+    label(k, '우리 방 유령 멤버', 320);
     marked(k, p.name, 420, 210);
     text(k.x, Y + ' 보낸 메시지 ' + fmt(p.count) + '개\n전체의 ' + pct(p.share), M, 760, 72);
     text(k.x, '그래도 다 읽고 있었을 거예요', M, 1010, 56, 400, .85);
@@ -600,6 +602,7 @@ const TYPES = {
   first: ['선톡 장인', '눈 뜨면 일단 톡부터 보냄'],
   night: ['새벽 감성러', '새벽 2시에 말이 제일 많음'],
   fast: ['칼답러', '답장 속도가 거의 5G'],
+  funny: ['웃수저', '말만 하면 다들 웃음'],
   laugh: ['리액션 부자', '뭘 말해도 일단 웃어 줌'],
   love: ['사랑꾼', '사랑해가 입에 붙어 있음'],
   warm: ['스윗 담당', '고마워, 수고했어가 자동으로 나옴'],
@@ -624,7 +627,7 @@ function conclusion(r, cat) {
   const rate = {
     talk: p => p.share, first: p => p.firstContact, night: p => p.night / p.count,
     fast: p => p.medianReplyMin == null ? 0 : 1 / Math.max(p.medianReplyMin, .5),
-    laugh: p => p.laugh / p.count, love: p => (p.love + p.miss + p.hearts) / p.count,
+    funny: p => p.funny / p.count, laugh: p => p.laugh / p.count, love: p => (p.love + p.miss + p.hearts) / p.count,
     warm: p => (p.thanks + p.cheer) / p.count, ask: p => p.questions / p.count, photo: p => p.photos / p.count,
   };
   if (cat === 'work' || cat === 'friend') delete rate.love;
