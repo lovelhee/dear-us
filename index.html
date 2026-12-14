@@ -440,7 +440,7 @@ function buildCards(r, cat, spicy) {
   { // 읽씹 장인: 답장이 가장 느린 사람 (읽었는지는 알 수 없어서 답장 속도로 본다)
     for (const p of per) p.slow = p.count >= 10 && p.medianReplyMin != null ? p.medianReplyMin : 0;
     const defs = [['웃수저', 'funny', '번 웃김'], ['읽씹 장인', 'slow', ''], ['새벽 요정', 'night', '번'], ['물음표 살인마', 'questions', '번'],
-      ['단답 장인', 'short', '번'], ['전속 찍사', 'photos', '장'], ['이모티콘 부자', 'emoticons', '개'], ['마지막 톡 담당', 'lastWord', '번']];
+      ['단답 장인', 'short', '번'], ['사진 담당', 'photos', '장'], ['이모티콘 부자', 'emoticons', '개'], ['마지막 톡 담당', 'lastWord', '번']];
     // 한 사람이 상을 다 가져가지 않게, 아직 상을 못 받은 사람 가운데 1등에게 먼저 준다.
     const got = new Set();
     const rows = defs.map(([t, key, unit]) => {
@@ -607,7 +607,7 @@ const TYPES = {
   love: ['사랑꾼', '사랑해가 입에 붙어 있음'],
   warm: ['스윗 담당', '고마워, 수고했어가 자동으로 나옴'],
   ask: ['물음표 살인마', '궁금한 건 절대 못 참음'],
-  photo: ['전속 찍사', '일단 사진부터 찍어서 보냄'],
+  photo: ['사진 담당', '일단 사진부터 찍어서 보냄'],
   listen: ['눈팅족', '말없이 다 읽고 있음'],
 };
 const TIPS = {
