@@ -11,6 +11,7 @@
   :root { --ink:#3a2b2b; --sub:#7b6a62; --paper:#fff8ea; --red:#e4572e; --green:#2f7d5b; --mustard:#f2b134;
     --wobble: 255px 18px 225px 18px / 18px 225px 18px 255px; }
   * { box-sizing:border-box; word-break:keep-all; }
+  [hidden] { display:none !important; }
   body { margin:0; color:var(--ink); font-family:"Gaegu","Apple SD Gothic Neo",system-ui,sans-serif; font-size:21px;
     background:var(--paper) radial-gradient(rgba(58,43,43,.07) 1.2px, transparent 1.3px) 0 0 / 22px 22px; }
   .garland { display:block; width:100%; height:74px; }
@@ -54,6 +55,12 @@
   #cats button[aria-pressed="true"] { background:var(--mustard); }
   .check { font-weight:700; cursor:pointer; }
   .check input { width:20px; height:20px; accent-color:var(--red); vertical-align:-3px; }
+  a.btn { font-weight:700; text-decoration:none; padding:8px 20px; border:2.5px solid var(--ink); border-radius:var(--wobble); box-shadow:3px 4px 0 var(--ink); }
+  a.btn.primary { background:var(--red); color:#fff; }
+  #sharenote { display:none; text-align:center; color:var(--sub); font-size:18px; margin:-16px auto 26px; max-width:30em; }
+  #toast { position:fixed; left:50%; bottom:34px; transform:translateX(-50%); z-index:9; background:var(--ink); color:#fff; padding:10px 22px;
+    border-radius:var(--wobble); font-weight:700; opacity:0; pointer-events:none; transition:opacity .2s; }
+  #toast.on { opacity:1; }
   #count { text-align:center; color:var(--sub); margin:-14px 0 30px; }
   footer { text-align:center; color:var(--sub); font-size:18px; margin-top:70px; }
 </style>
@@ -87,7 +94,13 @@
     <input id="file" type="file" accept=".csv,.txt,text/plain,text/csv" hidden>
   </label>
   <div class="row"><button id="sample">커플 예시 보기</button> <button id="sample2">단톡방 예시 보기</button></div>
-  <p class="privacy"><b>대화는 이 기기 밖으로 나가지 않아요.</b> 계산은 전부 브라우저 안에서만 해요.</p>
+  <p class="privacy"><b>대화도, 사용자 정보도 저장하지 않아요.</b> 파일은 어디로도 보내지 않고, 계산은 전부 이 브라우저 안에서만 해요. 회원가입도 없어요.</p>
+  <details>
+    <summary>정말 아무것도 저장하지 않나요?</summary>
+    이 사이트에는 서버도 데이터베이스도 없어요. 넣은 대화 파일은 지금 보고 있는 브라우저 안에서만 읽고, 창을 닫으면 사라져요.<br>
+    "링크로 공유"를 누르면 계산된 숫자, 이름, 자주 쓴 말, 첫 마디가 링크 주소 안에 담겨요. 대화 원문은 담기지 않고, 그 링크를 받은 사람만 볼 수 있어요.<br>
+    다만 글꼴은 구글 폰트에서, 페이지는 깃허브에서 내려받기 때문에 접속 기록(IP 주소 등)은 두 회사에 남을 수 있어요.
+  </details>
   <details>
     <summary>대화 파일은 어떻게 받나요?</summary>
     휴대폰: 채팅방 → 오른쪽 위 메뉴 → 설정(톱니) → 대화 내용 내보내기 → 텍스트만 보내기<br>
@@ -100,12 +113,16 @@
     <select id="year" aria-label="연도"></select>
     <label class="check"><input id="spicy" type="checkbox" checked> 매운맛 카드 포함</label>
     <button id="all" class="primary">카드 전부 저장</button>
+    <button id="share">링크로 공유</button>
+    <a id="make" class="btn primary" href="./" hidden>나도 만들어 보기</a>
   </div>
+  <p id="sharenote">공유 링크에는 대화 원문이 들어가지 않아요. 카드에 보이는 숫자, 이름, 자주 쓴 말, 첫 마디만 담겨요.</p>
   <p id="count"></p>
   <div id="cards"></div>
   <footer>올해도 수고했어요, 우리.</footer>
 </main>
 
+<div id="toast" role="status"></div>
 <script src="analyze.js"></script>
 <script>
 'use strict';
@@ -733,11 +750,15 @@ function conclusion(r, cat) {
 }
 
 // ---------- 화면 ----------
+let shared = null;  // 공유 링크로 들어온 경우의 결과 묶음 { cat, spicy, r }
+let current = null; // 지금 화면에 그린 결과 묶음 (공유 링크를 만들 때 쓴다)
 async function render() {
-  const r = UriWrapped.analyze(messages, +$('year').value || null);
+  const r = shared ? shared.r : UriWrapped.analyze(messages, +$('year').value || null);
   const boxEl = $('cards'); boxEl.textContent = '';
   if (!r) return;
-  const spicy = $('spicy').checked;
+  const spicy = shared ? shared.spicy : $('spicy').checked;
+  if (shared) cat = shared.cat;
+  current = { v: 1, cat, spicy, r };
   // 웹 글꼴은 글자 묶음별로 나뉘어 내려온다. 한 번 그려서 쓸 글자를 모으고,
   // 그 글자들의 글꼴이 다 도착한 뒤에 다시 그려야 일부 글자만 다른 글꼴로 나오지 않는다.
   drawn.clear(); buildCards(r, cat, spicy);
@@ -762,8 +783,58 @@ function setCat(c) {
   cat = c;
   document.querySelectorAll('#cats button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cat === c));
 }
+// ---------- 링크로 공유 ----------
+// 서버가 없으므로 계산된 결과(숫자·이름·자주 쓴 말·첫 마디)를 줄여서 주소의 # 뒤에 싣는다.
+// # 뒤는 서버로 전송되지 않는다. 대화 원문은 담지 않는다.
+const b64 = bytes => { let t = ''; for (const b of bytes) t += String.fromCharCode(b); return btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64 = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+const pipe = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+async function encodeShare(obj) {
+  const raw = new TextEncoder().encode(JSON.stringify(obj));
+  if (typeof CompressionStream === 'undefined') return '0.' + b64(raw);
+  return '1.' + b64(await pipe(raw, new CompressionStream('deflate-raw')));
+}
+async function decodeShare(str) {
+  const [kind, body] = [str[0], str.slice(2)];
+  const raw = kind === '1' ? await pipe(unb64(body), new DecompressionStream('deflate-raw')) : unb64(body);
+  const o = JSON.parse(new TextDecoder().decode(raw)), r = o.r, date = v => v ? new Date(v) : v;
+  if (o.v !== 1 || !CATS[o.cat] || !r || !Array.isArray(r.per) || !r.per.length) throw new Error('bad');
+  r.firstDate = date(r.firstDate); r.lastDate = date(r.lastDate);
+  r.silence.from = date(r.silence.from); r.silence.to = date(r.silence.to);
+  if (r.firstMessage) r.firstMessage.t = date(r.firstMessage.t);
+  return o;
+}
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2600); }
+async function share() {
+  if (!current) return;
+  const url = location.origin + location.pathname + '#r=' + await encodeShare(current);
+  if (navigator.share) { try { await navigator.share({ title: '우리의 연말결산', url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(url); toast('링크를 복사했어요. 붙여 넣어서 보내 주세요.'); }
+  catch (e) { prompt('아래 링크를 복사해서 보내 주세요', url); }
+}
+// 공유 링크로 들어왔을 때: 파일 없이 받은 결과만 보여 준다.
+async function openShared() {
+  const m = /^#r=([01]\..+)$/.exec(location.hash);
+  if (!m) return;
+  try { shared = await decodeShare(m[1]); }
+  catch (e) { $('err').textContent = '공유 링크가 잘렸거나 잘못됐어요. 링크를 다시 받아 주세요.'; return; }
+  for (const id of ['cats', 'year', 'share']) $(id).hidden = true;
+  document.querySelector('.check').hidden = true;
+  $('make').hidden = false;
+  $('sharenote').style.display = 'block'; $('sharenote').textContent = '공유받은 연말결산이에요. 대화 원문은 이 링크에 들어 있지 않아요.';
+  $('bar').style.display = 'flex';
+  await render();
+  $('bar').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 async function load(file) {
   $('err').textContent = '';
+  if (shared) { // 공유받은 화면에서 자기 파일을 넣으면 평소 화면으로 돌아간다
+    shared = null; history.replaceState(null, '', location.pathname);
+    for (const id of ['cats', 'year', 'share']) $(id).hidden = false;
+    document.querySelector('.check').hidden = false; $('make').hidden = true;
+    $('sharenote').textContent = '공유 링크에는 대화 원문이 들어가지 않아요. 카드에 보이는 숫자, 이름, 자주 쓴 말, 첫 마디만 담겨요.';
+  }
   try { messages = UriWrapped.parse(await file.text()); } catch (e) { messages = []; }
   if (messages.length < 10) {
     $('err').textContent = '대화를 읽지 못했어요. 카카오톡에서 내보낸 .csv 또는 .txt 파일이 맞는지 확인해 주세요.';
@@ -774,7 +845,7 @@ async function load(file) {
   // 처음에는 사람 수로 짐작한다: 둘이면 커플, 셋 이상이면 친구. 위 단추로 바꿀 수 있다.
   setCat(new Set(messages.map(m => m.user)).size > 2 ? 'friend' : 'couple');
   $('spicy').checked = true;
-  $('bar').style.display = 'flex';
+  $('bar').style.display = 'flex'; $('sharenote').style.display = 'block';
   await render();
   $('bar').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -796,6 +867,8 @@ $('cats').onclick = e => {
 const sample = name => async () => load(new File([await (await fetch(name)).text()], name));
 $('sample').onclick = sample('sample.csv');
 $('sample2').onclick = sample('sample-group.csv');
+$('share').onclick = share;
+openShared();
 $('all').onclick = () => [...document.querySelectorAll('#cards canvas')].forEach((c, i) => setTimeout(() => save(c, i), i * 250));
 </script>
 </body>
